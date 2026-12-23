@@ -1,7 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Text;
+
+using SharpGLTF.Collections;
 
 using TARGET = SharpGLTF.IO.JsonSerializable;
 
@@ -30,19 +31,11 @@ namespace SharpGLTF.Validation
         {
             if (target == null) return message;
 
-            // TODO: LogicalIndex property should be decorated with DynamicAccess
+            var name = target.GetType().Name;
+            if (target is IChildOfList child && child.LogicalIndex >= 0)
+                return $"{name}[{child.LogicalIndex}] {message}";
 
-            var targetTypeInfo = target.GetType().GetTypeInfo();            
-
-            var logicalIndexProp = targetTypeInfo.GetProperty("LogicalIndex");
-
-            var logicalIndex = logicalIndexProp != null
-                ? (int)logicalIndexProp.GetValue(target)
-                : -1;
-
-            if (logicalIndex >= 0) return $"{targetTypeInfo.Name}[{logicalIndex}] {message}";
-
-            return $"{targetTypeInfo.Name} {message}";
+            return $"{name} {message}";
         }
 
         #endregion

@@ -825,13 +825,31 @@ namespace SharpGLTF.Schema2
                 var metadataProperty = GetSchemaProperty();
                 var t = GetClrType(metadataProperty);
 
-                var name = metadataProperty.Array ? nameof(GetArrayValues) : nameof(GetValues);
-                var method = typeof(PropertyTableProperty)
-                    .GetMethods()
-                    .First(m => m.Name == name && m.IsGenericMethodDefinition)
-                    .MakeGenericMethod(t);
+                if (t == typeof(short)) return GetValuesAsObjects<short>(metadataProperty.Array);
+                if (t == typeof(string)) return GetValuesAsObjects<string>(metadataProperty.Array);
+                if (t == typeof(bool)) return GetValuesAsObjects<bool>(metadataProperty.Array);
+                if (t == typeof(Vector2)) return GetValuesAsObjects<Vector2>(metadataProperty.Array);
+                if (t == typeof(Vector3)) return GetValuesAsObjects<Vector3>(metadataProperty.Array);
+                if (t == typeof(Vector4)) return GetValuesAsObjects<Vector4>(metadataProperty.Array);
+                if (t == typeof(Matrix4x4)) return GetValuesAsObjects<Matrix4x4>(metadataProperty.Array);
+                if (t == typeof(sbyte)) return GetValuesAsObjects<sbyte>(metadataProperty.Array);
+                if (t == typeof(byte)) return GetValuesAsObjects<byte>(metadataProperty.Array);
+                if (t == typeof(ushort)) return GetValuesAsObjects<ushort>(metadataProperty.Array);
+                if (t == typeof(int)) return GetValuesAsObjects<int>(metadataProperty.Array);
+                if (t == typeof(uint)) return GetValuesAsObjects<uint>(metadataProperty.Array);
+                if (t == typeof(long)) return GetValuesAsObjects<long>(metadataProperty.Array);
+                if (t == typeof(ulong)) return GetValuesAsObjects<ulong>(metadataProperty.Array);
+                if (t == typeof(float)) return GetValuesAsObjects<float>(metadataProperty.Array);
+                if (t == typeof(double)) return GetValuesAsObjects<double>(metadataProperty.Array);
 
-                return ((System.Collections.IEnumerable)method.Invoke(this, null)).Cast<object>().ToList();
+                throw new NotSupportedException($"Unsupported property type {metadataProperty.Type}");
+            }
+
+            private IReadOnlyList<object> GetValuesAsObjects<T>(bool array)
+            {
+                return array
+                    ? GetArrayValues<T>().Cast<object>().ToList()
+                    : GetValues<T>().Cast<object>().ToList();
             }
 
             private IReadOnlyList<T> ReadFlat<T>(int count)

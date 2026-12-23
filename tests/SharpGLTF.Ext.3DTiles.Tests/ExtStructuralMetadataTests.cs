@@ -916,6 +916,38 @@ namespace SharpGLTF.Schema2.Tiles3D
             model.AttachToCurrentTest("cesium_ext_structural_metadata_complex_types.plotly");
         }
 
+        [Test]
+        public void ReadUntypedScalarValuesTest()
+        {
+            var model = ModelRoot.CreateModel();
+            var schema = model.UseStructuralMetadata().UseEmbeddedSchema("schema");
+            var cls = schema.UseClassMetadata("class");
+            var table = cls.AddPropertyTable(1);
+
+            void Check<T>(StructuralMetadataClassProperty property, T value)
+            {
+                var column = table.UseProperty(property);
+                column.SetValues(value);
+                Assert.That(column.GetValues()[0], Is.EqualTo(value));
+                Assert.That(column.GetValues()[0], Is.TypeOf<T>());
+            }
+
+            Check(cls.UseProperty("i8").WithInt8Type(), (sbyte)-1);
+            Check(cls.UseProperty("u8").WithUInt8Type(), (byte)1);
+            Check(cls.UseProperty("i16").WithInt16Type(), (short)-2);
+            Check(cls.UseProperty("u16").WithUInt16Type(), (ushort)2);
+            Check(cls.UseProperty("i32").WithInt32Type(), -3);
+            Check(cls.UseProperty("u32").WithUInt32Type(), 3U);
+            Check(cls.UseProperty("i64").WithInt64Type(), -4L);
+            Check(cls.UseProperty("u64").WithUInt64Type(), 4UL);
+            Check(cls.UseProperty("f32").WithFloat32Type(), 1.5f);
+            Check(cls.UseProperty("f64").WithFloat64Type(), 2.5);
+            Check(cls.UseProperty("bool").WithBooleanType(), true);
+            Check(cls.UseProperty("string").WithStringType(), "value");
+            Check(cls.UseProperty("vec3").WithVector3Type(), Vector3.One);
+            Check(cls.UseProperty("mat4").WithMatrix4x4Type(), Matrix4x4.Identity);
+        }
+
         // Sample see https://github.com/CesiumGS/3d-tiles-samples/blob/main/glTF/EXT_structural_metadata/MultipleClasses/
         [Test(Description = "Read back property table values (round trip)")]
         public void ReadPropertyTableValuesTest()
@@ -929,6 +961,7 @@ namespace SharpGLTF.Schema2.Tiles3D
             var pStr = cls.UseProperty("s").WithStringType();
             var pVec = cls.UseProperty("v").WithVector3Type();
             var pBool = cls.UseProperty("b").WithBooleanType();
+            var pDouble = cls.UseProperty("d").WithFloat64Type();
             var pArr = cls.UseProperty("a").WithUInt8ArrayType();
             var en = schema.UseEnumMetadata("e", ("A", 0), ("B", 1));
             var pEnum = cls.UseProperty("e").WithEnumeration(en);
@@ -940,6 +973,7 @@ namespace SharpGLTF.Schema2.Tiles3D
             table.UseProperty(pStr).SetValues("a", "bb", "ccc");
             table.UseProperty(pVec).SetValues(new Vector3(1, 2, 3), new Vector3(4, 5, 6), new Vector3(7, 8, 9));
             table.UseProperty(pBool).SetValues(true, false, true);
+            table.UseProperty(pDouble).SetValues(1.5, 2.5, 3.5);
             table.UseProperty(pArr).SetArrayValues(new List<List<byte>> { new() { 1 }, new() { 2, 3 }, new() { 4, 5, 6 } });
             table.UseProperty(pEnum).SetValues<short>(1, 0, 1);
 
@@ -968,6 +1002,13 @@ namespace SharpGLTF.Schema2.Tiles3D
             var row = t.GetRow(1);
             Assert.That(row["i"], Is.EqualTo(2));
             Assert.That(row["s"], Is.EqualTo("bb"));
+            Assert.That(row["b"], Is.EqualTo(false));
+            Assert.That(row["d"], Is.EqualTo(2.5));
+            Assert.That(t.GetColumn("v"), Is.EqualTo(new object[] { new Vector3(1, 2, 3), new Vector3(4, 5, 6), new Vector3(7, 8, 9) }));
+            Assert.That((IReadOnlyList<byte>)row["a"], Is.EqualTo(new byte[] { 2, 3 }));
+            Assert.That((IReadOnlyList<string>)row["sa"], Is.EqualTo(new[] { "cc" }));
+            Assert.That(row["e"], Is.EqualTo((short)0));
+            Assert.That(row["m"], Is.EqualTo(m2));
         }
 
         // Sample see https://github.com/CesiumGS/3d-tiles-samples/blob/main/glTF/EXT_structural_metadata/MultipleClasses/

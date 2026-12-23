@@ -353,7 +353,7 @@ namespace SharpGLTF.SchemaReflection
                 if (!enumType.Values.Any())
                 {
                     var names = Enum.GetNames(type);
-                    var values = Enum.GetValues(type).OfType<IConvertible>().Select(item => item.ToInt32(System.Globalization.CultureInfo.InvariantCulture)).ToList();
+                    var values = Enum.GetValuesAsUnderlyingType(type).OfType<IConvertible>().Select(item => item.ToInt32(System.Globalization.CultureInfo.InvariantCulture)).ToList();
 
                     var isSequential = values.Count == 0 || Enumerable.Range(0, names.Length).SequenceEqual(values);
                     

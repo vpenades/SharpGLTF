@@ -13,7 +13,7 @@ namespace SharpGLTF
         /// <summary>
         /// Program directory
         /// </summary>
-        public static string ProgramDirectory => System.IO.Path.GetDirectoryName(typeof(Constants).Assembly.Location);
+        public static string ProgramDirectory => AppContext.BaseDirectory;
 
         /// <summary>
         /// Directory where the schema is downloaded and used as source

@@ -83,6 +83,9 @@ namespace SharpGLTF.Geometry
     {
         #region debug
 
+        #if NET6_0_OR_GREATER
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Vertex fragment debugger display methods may be trimmed.")]
+        #endif
         internal readonly string _GetDebuggerDisplay()
         {
             var txt = "Vertex";
@@ -94,6 +97,9 @@ namespace SharpGLTF.Geometry
             return txt;
         }
 
+        #if NET6_0_OR_GREATER
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Vertex fragment debugger display methods may be trimmed.")]
+        #endif
         private static string _GetDebuggerDisplayTextFrom(Object o)
         {
             if (o is VertexEmpty) return string.Empty;

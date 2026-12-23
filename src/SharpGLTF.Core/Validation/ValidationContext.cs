@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
+using SharpGLTF.Collections;
+
 using TARGET = SharpGLTF.IO.JsonSerializable;
 
 namespace SharpGLTF.Validation
@@ -105,13 +107,9 @@ namespace SharpGLTF.Validation
 
             var name = target.GetType().Name;
 
-            var pinfo = target.GetType().GetProperty("LogicalIndex");
-
-            if (pinfo != null)
+            if (target is IChildOfList child)
             {
-                var idx = pinfo.GetValue(target);
-
-                name += $"[{idx}]";
+                name += $"[{child.LogicalIndex}]";
             }
 
             return name + this.ToString();
