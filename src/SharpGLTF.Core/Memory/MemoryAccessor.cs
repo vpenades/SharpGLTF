@@ -264,6 +264,18 @@ namespace SharpGLTF.Memory
             return bytes.All(b => b == 0);
         }
 
+        internal static IAccessorArray<T> CreateZeroArray<T>(int count, DIMENSIONS dimensions, Single defaultW = 1)
+            where T : unmanaged
+        {
+            // A zero RGB color still has the implicit alpha used by AsColorArray.
+            if (typeof(T) == typeof(Vector4) && dimensions == DIMENSIONS.VEC3)
+            {
+                return new ZeroAccessorArray<Vector4>(count, new Vector4(0, 0, 0, defaultW)) as IAccessorArray<T>;
+            }
+
+            return new ZeroAccessorArray<T>(count);
+        }
+
         public static IAccessorArray<T> CreateSparseArray<T>(MemoryAccessor denseValues, IntegerArray sparseKeys, MemoryAccessor sparseValues)
             where T : unmanaged
         {
@@ -278,7 +290,7 @@ namespace SharpGLTF.Memory
 
         public static IAccessorArray<Vector4> CreateColorSparseArray(int denseCount, IntegerArray sparseKeys, MemoryAccessor sparseValues, Single defaultW = 1)
         {
-            return _CreateSparseArray(denseCount, sparseKeys, sparseValues, m => m.AsColorArray(defaultW));
+            return _CreateSparseArray(denseCount, sparseKeys, sparseValues, m => m.AsColorArray(defaultW), defaultW);
         }
 
         public static IAccessorArray<Vector4> CreateColorSparseArray(MemoryAccessor denseValues, IntegerArray sparseKeys, MemoryAccessor sparseValues, Single defaultW = 1)
@@ -286,7 +298,7 @@ namespace SharpGLTF.Memory
             return _CreateSparseArray(denseValues, sparseKeys, sparseValues, m => m.AsColorArray(defaultW));
         }
 
-        private static IAccessorArray<T> _CreateSparseArray<T>(int denseCount, IntegerArray sparseKeys, MemoryAccessor sparseValues, Func<MemoryAccessor, IAccessorArray<T>> toAccessor)
+        private static IAccessorArray<T> _CreateSparseArray<T>(int denseCount, IntegerArray sparseKeys, MemoryAccessor sparseValues, Func<MemoryAccessor, IAccessorArray<T>> toAccessor, Single defaultW = 1)
             where T : unmanaged
         {
             Guard.NotNull(sparseValues, nameof(sparseValues));
@@ -296,7 +308,8 @@ namespace SharpGLTF.Memory
             var typedSparseValues = toAccessor(sparseValues);
             Guard.IsTrue(sparseKeys.Count == typedSparseValues.Count, nameof(sparseValues));
 
-            return new SparseArray<T>(new ZeroAccessorArray<T>(denseCount), typedSparseValues, sparseKeys);
+            var zeros = CreateZeroArray<T>(denseCount, sparseValues.Attribute.Dimensions, defaultW);
+            return new SparseArray<T>(zeros, typedSparseValues, sparseKeys);
         }
 
         private static IAccessorArray<T> _CreateSparseArray<T>(MemoryAccessor denseValues, IntegerArray sparseKeys, MemoryAccessor sparseValues, Func<MemoryAccessor, IAccessorArray<T>> toAccessor)

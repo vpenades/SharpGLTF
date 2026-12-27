@@ -13,6 +13,39 @@ namespace SharpGLTF.Schema2.Authoring
 {
     internal class AdvancedCreationTests
     {
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ReadRgbColorsWithoutBufferView(bool sparse)
+        {
+            var accessor = ModelRoot.CreateModel().CreateAccessor();
+            accessor.SetZeros(3, AttributeFormat.Float3);
+            if (sparse) accessor.CreateSparseData(new Dictionary<int, Vector3> { [1] = Vector3.UnitX });
+
+            var rgb = sparse ? Vector3.UnitX : Vector3.Zero;
+            var colors = accessor.AsColorArray();
+            Assert.That(colors[0], Is.EqualTo(Vector4.UnitW));
+            Assert.That(colors[1], Is.EqualTo(new Vector4(rgb, 1)));
+            Assert.That(accessor.AsVector4Array(), Is.EqualTo(colors));
+
+            var custom = accessor.AsColorArray(0.25f);
+            var black = new Vector4(Vector3.Zero, 0.25f);
+            Assert.That(custom, Is.EqualTo(new[] { black, new Vector4(rgb, 0.25f), black }));
+            Assert.That(custom.ToArray()[2], Is.EqualTo(black));
+            Assert.That(custom.IsReadOnly, Is.True);
+        }
+
+        [Test]
+        public void PreserveRgbaWithoutBufferView()
+        {
+            var accessor = ModelRoot.CreateModel().CreateAccessor();
+            accessor.SetZeros(2, AttributeFormat.Float4);
+            accessor.CreateSparseData(new Dictionary<int, Vector4> { [1] = new Vector4(0, 1, 0, 0.5f) });
+
+            var colors = accessor.AsColorArray(0.25f);
+            Assert.That(colors[0], Is.EqualTo(Vector4.Zero));
+            Assert.That(colors[1], Is.EqualTo(new Vector4(0, 1, 0, 0.5f)));
+        }
+
         [Test(Description = "Creates a primary mesh, and then another mesh derived from the data of the first mesh")]
         public void CreateDerivedSparseMeshes()
         {
