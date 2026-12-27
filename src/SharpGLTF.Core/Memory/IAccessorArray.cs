@@ -54,45 +54,50 @@ namespace SharpGLTF.Memory
             if (typeof(T) == typeof(float[])) _Default = (T)(Object)Array.Empty<T>();
         }
 
-        public ZeroAccessorArray(int count)
+        public ZeroAccessorArray(int count) : this(count, _Default) { }
+
+        internal ZeroAccessorArray(int count, T value)
         {
-            Count = count;            
+            Count = count;
+            _Value = value;
         }
+
+        private readonly T _Value;
 
         private static readonly T _Default;
 
         public bool IsReadOnly => true;
 
-        public T this[int index] { get => _Default; set => throw new NotSupportedException(); }
+        public T this[int index] { get => _Value; set => throw new NotSupportedException(); }
 
         public int Count { get; }
 
         public int IndexOf(T item)
         {
-            return Count > 0 && item.Equals(_Default) ? 0 : -1;
+            return Count > 0 && item.Equals(_Value) ? 0 : -1;
         }
 
         public bool Contains(T item)
         {
-            return Count > 0 && item.Equals(_Default);
+            return Count > 0 && item.Equals(_Value);
         }
 
         public void CopyTo(T[] array, int arrayIndex)
         {
             for(int i=0; i < Count; ++i)
             {
-                array[i + arrayIndex] = default;
+                array[i + arrayIndex] = _Value;
             }
         }        
 
         public IEnumerator<T> GetEnumerator()
         {
-            return Enumerable.Repeat(_Default, Count).GetEnumerator();
+            return Enumerable.Repeat(_Value, Count).GetEnumerator();
         }
 
         IEnumerator IEnumerable.GetEnumerator()
         {
-            return Enumerable.Repeat(_Default, Count).GetEnumerator();
+            return Enumerable.Repeat(_Value, Count).GetEnumerator();
         }
 
         void IList<T>.Insert(int index, T item) { throw new NotSupportedException(); }

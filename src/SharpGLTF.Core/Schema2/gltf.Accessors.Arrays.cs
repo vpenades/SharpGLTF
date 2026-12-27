@@ -132,7 +132,7 @@ namespace SharpGLTF.Schema2
             }
             else
             {
-                if (this._sparse == null) return new ZeroAccessorArray<T>(this._count);
+                if (this._sparse == null) return MemoryAccessor.CreateZeroArray<T>(this._count, Dimensions);
 
                 var sparseKV = this._sparse._CreateMemoryAccessors(this);
                 return MemoryAccessor.CreateSparseArray<T>(this._count, sparseKV.Key, sparseKV.Value);
@@ -151,10 +151,10 @@ namespace SharpGLTF.Schema2
             }
             else
             {
-                if (this._sparse == null) return new ZeroAccessorArray<Vector4>(this._count);
+                if (this._sparse == null) return MemoryAccessor.CreateZeroArray<Vector4>(this._count, Dimensions, defaultW);
 
                 var sparseKV = this._sparse._CreateMemoryAccessors(this);
-                return MemoryAccessor.CreateColorSparseArray(this._count, sparseKV.Key, sparseKV.Value);
+                return MemoryAccessor.CreateColorSparseArray(this._count, sparseKV.Key, sparseKV.Value, defaultW);
             }
         }        
 
